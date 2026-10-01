@@ -51,7 +51,24 @@ Learning,Exam - System Based Assessment,Technical Issues & System Failures,7
 Learning,Exam - System Based Assessment,Others,8
 Learning,Exam - Scenario Based Assessment,How-To & User Guidance Requests,1
 Learning,Exam - Scenario Based Assessment,Exam Technical Issues & System Failures,2
-Learning,Exam - Scenario Based Assessment,Retry & Attempt Management,3
+Learning,Exam - Scenario Based Assessment,Coaching Feedback,3
 Learning,Exam - Scenario Based Assessment,Score Review & Assessment Disputes,4
-Learning,Exam - Scenario Based Assessment,Coaching Feedback,5
+Learning,Exam - Scenario Based Assessment,Retry & Attempt Management,5
 Learning,Exam - Scenario Based Assessment,Others,6
+Learning,Practice System Delivery (SAP Internal),Preparation System Request,1
+Learning,Practice System Delivery (SAP Internal),Additional Practice System Request,2
+Learning,Practice System Delivery (SAP Internal),Practice System Extension Request,3
+Learning,Practice System Delivery (SAP Internal),LX Labs Translation Request,4
+Learning,Practice System Delivery (SAP Internal),General Practice System Request,5
+Learning,Practice System Delivery (SAP Internal),Exception Course,6
+Learning,Practice System Delivery (SAP Internal),Workshop Request (none SAP Education),7
+Learning,Training Reseller Partner Support,New Partner Onboarding,1
+Learning,Training Reseller Partner Support,Training Web shop Issue,2
+Learning,Training Reseller Partner Support,General Requests,3
+Learning,Live Sessions,Registration/Access,1
+Learning,Live Sessions,Presentation/Recording,2
+Learning,Live Sessions,Cancellation/Change Request,3
+Learning,Live Sessions,Reporting,4
+Learning,Live Sessions,Other,5
+Learning,Demo or Interactive Learning,Learning Program,1
+Learning,Demo or Interactive Learning,Learning Assignment,2
