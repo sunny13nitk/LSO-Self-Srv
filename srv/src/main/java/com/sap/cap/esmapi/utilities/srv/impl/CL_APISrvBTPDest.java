@@ -3,24 +3,29 @@ package com.sap.cap.esmapi.utilities.srv.impl;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.sap.cap.esmapi.exceptions.EX_ESMAPI;
 
 import org.apache.http.HttpStatus;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cap.esmapi.utilities.pojos.TY_TopSkipRelay;
 import com.sap.cap.esmapi.utilities.srv.intf.IF_APISrv;
 import com.sap.cap.esmapi.utilities.srv.intf.IF_UserSessionSrv;
 import com.sap.cap.esmapi.utilities.srvCloudApi.destination.pojos.TY_DestinationProps;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 @Scope("prototype")
@@ -36,6 +41,9 @@ public class CL_APISrvBTPDest implements IF_APISrv
     @Qualifier("srvCloudWebClient")
     private WebClient srvCloudWebClient;
 
+    @Autowired
+    private MessageSource msgSrc;
+
     @Override
     public long getNumberofEntitiesByUrl(String url) throws RuntimeException, IOException
     {
@@ -50,10 +58,11 @@ public class CL_APISrvBTPDest implements IF_APISrv
             {
                 if (StringUtils.hasText(desProps.getAuthToken()))
                 {
-                    System.out.println("Getting Entities for Url : " + url);
 
                     try
                     {
+                        System.out.println("Getting Entities for Url : " + url);
+
                         // Fire the Url
                         ResponseEntity<String> response = srvCloudWebClient.get()
                                 .uri(url)
@@ -61,31 +70,29 @@ public class CL_APISrvBTPDest implements IF_APISrv
                                 .header("accept", "application/json")
                                 .exchangeToMono(r -> r.toEntity(String.class))
                                 .block();
-
                         if (response == null)
                         {
                             throw new RuntimeException("No response received from API");
                         }
-
-                        //if (!response.getStatusCode().is2xxSuccessful())
+                            // verify the valid error code first
                         if (response.getStatusCode().value() != HttpStatus.SC_OK)
                         {
                             throw new RuntimeException(
                                     "Failed with HTTP error code : " + response.getStatusCode().value());
                         }
 
-                        String apiOutput = response.getBody();
+                            // Try and Get Entity from Response
 
-                        if (StringUtils.hasText(apiOutput))
-                        {
+                            String apiOutput = response.getBody();;
+                            // Lets see what we got from API
+                            // System.out.println(apiOutput);
+                        if (StringUtils.hasText(apiOutput)) {
                             // Conerting to JSON
                             ObjectMapper mapper = new ObjectMapper();
                             jsonNode = mapper.readTree(apiOutput);
-                            if (jsonNode != null)
-                            {
+                            if (jsonNode != null) {
                                 JsonNode countsNode = jsonNode.path("count");
-                                if (countsNode != null)
-                                {
+                                if (countsNode != null) {
                                     System.out.println("Count node Bound!!");
                                     numEmtities = countsNode.longValue();
                                     System.out.println("# of entities : " + numEmtities);
@@ -93,16 +100,21 @@ public class CL_APISrvBTPDest implements IF_APISrv
                             }
                         }
 
+
+
                     }
+
                     catch (JsonProcessingException e)
                     {
-                        throw new IOException(
-                                "Error parsing API response for URL: " + url + " - " + e.getLocalizedMessage(), e);
+                        throw new EX_ESMAPI(
+                                msgSrc.getMessage("ERR_READ_ENTITIES_JSON",
+                                        new Object[]{ url, e.getLocalizedMessage() }, Locale.ENGLISH));
                     }
                     catch (Exception e)
                     {
-                        throw new RuntimeException(
-                                "Error fetching entity count for URL: " + url + " - " + e.getLocalizedMessage(), e);
+                        throw new EX_ESMAPI(
+                                msgSrc.getMessage("ERR_ENTITIES_READ",
+                                        new Object[]{ url, e.getLocalizedMessage() }, Locale.ENGLISH));
                     }
 
                 }

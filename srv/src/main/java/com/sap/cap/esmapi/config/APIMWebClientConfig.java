@@ -21,29 +21,44 @@ import reactor.netty.http.client.HttpClient;
 @Configuration
 @RequiredArgsConstructor
 @Slf4j
-public class APIMWebClientConfig
-{
+public class APIMWebClientConfig {
 
     private final IF_DestinationService desSrv;
 
     @Bean("apiMWebClient")
-    public WebClient apimWebClient(WebClient.Builder builder)
-    {
-        if (desSrv != null)
-        {
-            HttpDestination destination = desSrv.getDestination(GC_Constants.gc_APIM_Destination);
-            HttpClient httpClient = HttpClient.create().responseTimeout(Duration.ofSeconds(10));
-            return builder.baseUrl(destination.getUri().toString())
-                    .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                    .clientConnector(new ReactorClientHttpConnector(httpClient)).build();
+    public WebClient apimWebClient(WebClient.Builder builder) {
 
-        }
-        else
-        {
-            String msg = "Unable to Initialize web client for APIM with destination" + GC_Constants.gc_APIM_Destination;
+        if (desSrv != null) {
+
+            HttpDestination destination =
+                    desSrv.getDestination(GC_Constants.gc_APIM_Destination);
+
+            HttpClient httpClient = HttpClient.create()
+                    .responseTimeout(Duration.ofSeconds(10));
+
+            return builder
+                    .baseUrl(destination.getUri().toString())
+                    .defaultHeader(
+                            HttpHeaders.CONTENT_TYPE,
+                            MediaType.APPLICATION_JSON_VALUE
+                    )
+                    .clientConnector(
+                            new ReactorClientHttpConnector(httpClient)
+                    )
+                    .codecs(configurer ->
+                            configurer.defaultCodecs()
+                                    .maxInMemorySize(5 * 1024 * 1024) // 5 MB
+                    )
+                    .build();
+
+        } else {
+
+            String msg =
+                    "Unable to Initialize web client for APIM with destination "
+                            + GC_Constants.gc_APIM_Destination;
+
             log.error(msg);
             throw new EX_ESMAPI(msg);
-
         }
     }
 }

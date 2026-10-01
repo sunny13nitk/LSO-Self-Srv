@@ -132,11 +132,9 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 URL url = new URL(urlLink);
                                 URI uri = new URI(url.getProtocol(), url.getUserInfo(), IDN.toASCII(url.getHost()),
                                         url.getPort(), url.getPath(), url.getQuery(), url.getRef());
-                                String correctEncodedURL = uri.toASCIIString();
-
                                 // Fire the Url
                                 ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                        .uri(correctEncodedURL)
+                                        .uri(uri)
                                         .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                         .header("accept", "application/json")
                                         .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -194,10 +192,8 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
                             catch (Exception e)
                             {
-                                if (e != null)
-                                {
-                                    log.error(e.getLocalizedMessage());
-                                }
+                                throw new EX_ESMAPI(msgSrc.getMessage("ERR_ACC_ID_USER_EMAIL", new Object[]
+                                        { e.getMessage() }, Locale.ENGLISH));
                             }
 
                         }
@@ -225,8 +221,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
             {
 
                 JsonNode jsonNode = null;
-                // HttpResponse response = null; // migrated to WebClient
-                // CloseableHttpClient httpClient = HttpClientBuilder.create().build(); // migrated to WebClient
+
 
                 if (StringUtils.hasText(userEmail) && StringUtils.hasText(desProps.getAuthToken()))
                 {
@@ -245,11 +240,9 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 URL url = new URL(urlLink);
                                 URI uri = new URI(url.getProtocol(), url.getUserInfo(), IDN.toASCII(url.getHost()),
                                         url.getPort(), url.getPath(), url.getQuery(), url.getRef());
-                                String correctEncodedURL = uri.toASCIIString();
-
-                                // Fire the Url
+                                 // Fire the Url
                                 ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                        .uri(correctEncodedURL)
+                                        .uri(uri)
                                         .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                         .header("accept", "application/json")
                                         .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -308,10 +301,8 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
                             catch (Exception e)
                             {
-                                if (e != null)
-                                {
-                                    log.error(e.getLocalizedMessage());
-                                }
+                                throw new EX_ESMAPI(msgSrc.getMessage("ERR_EMP_ID_USER_EMAIL", new Object[]
+                                        {  e.getMessage() }, Locale.ENGLISH));//
                             }
 
                         }
@@ -360,13 +351,13 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         if (newAccount != null)
                         {
 
-                            // HttpClient httpclient = HttpClients.createDefault(); // migrated to WebClient
+
                             String accPOSTURL = CL_URLUtility.getUrl4DestinationAPI(dS.getCustomerUrlPathString(),
                                     desProps.getBaseUrl());
                             if (StringUtils.hasText(accPOSTURL))
                             {
 
-                                // HttpPost httpPost = new HttpPost(accPOSTURL); // migrated to WebClient
+
 
                                 ObjectMapper objMapper = new ObjectMapper();
                                 try
@@ -455,13 +446,13 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                     catch (Exception e)
                                     {
                                         throw new EX_ESMAPI(msgSrc.getMessage("ERR_ACC_POST", new Object[]
-                                        { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                                { e.getLocalizedMessage() }, Locale.ENGLISH));
                                     }
                                 }
                                 catch (JsonProcessingException e)
                                 {
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_NEW_AC_JSON", new Object[]
-                                    { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                            { e.getLocalizedMessage() }, Locale.ENGLISH));
                                 }
 
                             }
@@ -519,7 +510,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 if (statusCode == HttpStatus.SC_NOT_FOUND)
                                 {
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_TYPE_NOCFG", new Object[]
-                                    { caseType }, Locale.ENGLISH));
+                                            { caseType }, Locale.ENGLISH));
                                 }
                                 else
                                 {
@@ -674,8 +665,8 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
                     catch (Exception e)
                     {
-                        throw new EX_ESMAPI(msgSrc.getMessage("ERR_CATG_LOAD_CASETYP", new Object[]
-                        { caseType, e.getMessage() }, Locale.ENGLISH));
+                        throw new EX_ESMAPI(msgSrc.getMessage("ERR_CATG_LOAD_CASETYPE", new Object[]
+                                { caseType, e.getMessage() }, Locale.ENGLISH));
 
                     }
 
@@ -701,8 +692,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 if (StringUtils.hasText(desProps.getAuthToken()))
                 {
                     JsonNode jsonNode = null;
-                    // HttpResponse response = null; // migrated to WebClient
-                    // CloseableHttpClient httpClient = HttpClientBuilder.create().build(); // migrated to WebClient
+
                     String urlLink = null;
 
                     try
@@ -712,18 +702,18 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                             log.info("Url and Credentials Found!!");
 
                             urlLink = StringsUtility.replaceURLwithParams(dS.getCatgTreeUrlPathString(), new String[]
-                            { catalogID }, GC_Constants.gc_UrlReplParam);
+                                    { catalogID }, GC_Constants.gc_UrlReplParam);
 
                             urlLink = CL_URLUtility.getUrl4DestinationAPI(urlLink, desProps.getBaseUrl());
                             // Query URL Encoding to avoid Illegal character error in Query
                             URL url = new URL(urlLink);
                             URI uri = new URI(url.getProtocol(), url.getUserInfo(), IDN.toASCII(url.getHost()),
                                     url.getPort(), url.getPath(), url.getQuery(), url.getRef());
-                            String correctEncodedURL = uri.toASCIIString();
+
 
                             // Fire the Url
                             ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                    .uri(correctEncodedURL)
+                                    .uri(uri)
                                     .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                     .header("accept", "application/json")
                                     .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -736,7 +726,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 if (statusCode == HttpStatus.SC_NOT_FOUND)
                                 {
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_CATALOG_READ", new Object[]
-                                    { catalogID }, Locale.ENGLISH));
+                                            { catalogID }, Locale.ENGLISH));
                                 }
                                 else
                                 {
@@ -856,7 +846,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                     catch (Exception e)
                     {
                         throw new EX_ESMAPI(msgSrc.getMessage("ERR_CATALOG_READ", new Object[]
-                        { catalogID, e.getMessage() }, Locale.ENGLISH));
+                                { catalogID, e.getMessage() }, Locale.ENGLISH));
 
                     }
 
@@ -888,7 +878,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         if (StringUtils.hasText(notesPOSTURL))
                         {
 
-                            // HttpPost httpPost = new HttpPost(notesPOSTURL); // migrated to WebClient
+
 
                             ObjectMapper objMapper = new ObjectMapper();
                             try
@@ -976,13 +966,13 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 catch (Exception e)
                                 {
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_NOTES_POST", new Object[]
-                                    { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                            { e.getLocalizedMessage() }, Locale.ENGLISH));
                                 }
                             }
                             catch (JsonProcessingException e)
                             {
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_NEW_NOTES_JSON", new Object[]
-                                { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                        { e.getLocalizedMessage() }, Locale.ENGLISH));
                             }
 
                         }
@@ -1136,7 +1126,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                     catch (Exception e)
                                     {
                                         throw new EX_ESMAPI(msgSrc.getMessage("ERR_DOCS_POST", new Object[]
-                                        { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                                { e.getLocalizedMessage() }, Locale.ENGLISH));
                                     }
 
                                 }
@@ -1144,7 +1134,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                             catch (JsonProcessingException e)
                             {
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_NEW_DOCS_JSON", new Object[]
-                                { e.getLocalizedMessage(), attachment.toString() }, Locale.ENGLISH));
+                                        { e.getLocalizedMessage(), attachment.toString() }, Locale.ENGLISH));
                             }
 
                         }
@@ -1166,13 +1156,12 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         boolean isPersisted = false;
         if (StringUtils.hasText(url))
         {
-            // HttpClient httpclient = HttpClients.createDefault(); // migrated to WebClient
-            // HttpPut httpPut = new HttpPut(url); // migrated to WebClient
+
             {
                 byte[] fileBytes = file.getBytes();
                 {
                     // Fire the Url
-                    ResponseEntity<String> wcResponse = srvCloudWebClient.put().uri(url)
+                    ResponseEntity<String> wcResponse = srvCloudWebClient.put().uri(URI.create(url))
                             .bodyValue(fileBytes)
                             .exchangeToMono(r -> r.toEntity(String.class)).block();
                     // verify the valid error code first
@@ -1185,7 +1174,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                     {
                         String apiOutput = wcResponse != null ? wcResponse.getBody() : "null";
                         log.error(apiOutput);
-                        throw new EX_ESMAPI("Error peristing Attachment for filename : " + file.getOriginalFilename()
+                        throw new EX_ESMAPI("Error multipart peristing Attachment for filename : " + file.getOriginalFilename()
                                 + "HTTPSTATUS Code" + statusCode + "Details :" + apiOutput);
                     }
 
@@ -1204,12 +1193,11 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         boolean isPersisted = false;
         if (StringUtils.hasText(url))
         {
-            // HttpClient httpclient = HttpClients.createDefault(); // migrated to WebClient
-            // HttpPut httpPut = new HttpPut(url); // migrated to WebClient
+
             {
                 {
                     // Fire the Url
-                    ResponseEntity<String> wcResponse = srvCloudWebClient.put().uri(url)
+                    ResponseEntity<String> wcResponse = srvCloudWebClient.put().uri(URI.create(url))
                             .bodyValue(blob)
                             .exchangeToMono(r -> r.toEntity(String.class)).block();
                     // verify the valid error code first
@@ -1274,13 +1262,12 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                     URI uri = new URI(url.getProtocol(), url.getUserInfo(),
                                             IDN.toASCII(url.getHost()), url.getPort(), url.getPath(),
                                             url.getQuery(), url.getRef());
-                                    String correctEncodedURL = uri.toASCIIString();
 
-                                    log.info(" Employee Scan with url : " + correctEncodedURL);
+                                    log.info(" Employee Scan with url : " + uri);
 
                                     // Fire the Url
                                     ResponseEntity<String> wcResponse = srvCloudWebClient
-                                            .get().uri(correctEncodedURL)
+                                            .get().uri(uri)
                                             .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                             .header("accept", "application/json")
                                             .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -1340,10 +1327,8 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
                                 catch (Exception e)
                                 {
-                                    if (e != null)
-                                    {
-                                        log.error(e.getLocalizedMessage());
-                                    }
+                                    throw new EX_ESMAPI(msgSrc.getMessage("ERR_EMP_ID_BY_USER_ID_GET", new Object[]
+                                            {  e.getMessage() }, Locale.ENGLISH));
                                 }
 
                             }
@@ -1403,14 +1388,14 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 if (statusCode == HttpStatus.SC_NOT_FOUND)
                                 {
                                     String msg = msgSrc.getMessage("ERR_VHLP_FLD_SRVCLOUD_NOTFOUND", new Object[]
-                                    { fieldName }, Locale.ENGLISH);
+                                            { fieldName }, Locale.ENGLISH);
                                     log.error(msg);
                                     throw new EX_ESMAPI(msg);
                                 }
                                 else
                                 {
                                     String msg = msgSrc.getMessage("ERR_VHLP_FLD_SRVCLOUD_GEN", new Object[]
-                                    { fieldName, statusCode }, Locale.ENGLISH);
+                                            { fieldName, statusCode }, Locale.ENGLISH);
                                     log.error(msg);
                                     throw new EX_ESMAPI(msg);
 
@@ -1480,7 +1465,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                     catch (Exception e)
                     {
                         throw new EX_ESMAPI(msgSrc.getMessage("ERR_VHLP_FLD_SRVCLOUD_NOTFOUND", new Object[]
-                        { fieldName, e.getMessage() }, Locale.ENGLISH));
+                                { fieldName, e.getMessage() }, Locale.ENGLISH));
 
                     }
                 }
@@ -1505,8 +1490,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                     if (StringUtils.hasText(caseId))
                     {
                         JsonNode jsonNode = null;
-                        // HttpResponse response = null; // migrated to WebClient
-                        // CloseableHttpClient httpClient = HttpClientBuilder.create().build(); // migrated to WebClient
+
                         String urlLink = null;
                         try
                         {
@@ -1530,7 +1514,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 if (statusCode != HttpStatus.SC_OK)
                                 {
                                     String msg = msgSrc.getMessage("ERR_CASE_DET_FETCH", new Object[]
-                                    { caseId }, Locale.ENGLISH);
+                                            { caseId }, Locale.ENGLISH);
                                     log.error(msg);
                                     throw new EX_ESMAPI(msg);
                                 }
@@ -1586,7 +1570,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         catch (Exception e)
                         {
                             throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_DET_FETCH", new Object[]
-                            { caseId, e.getMessage() }, Locale.ENGLISH));
+                                    { caseId, e.getMessage() }, Locale.ENGLISH));
 
                         }
 
@@ -1618,8 +1602,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                     {
 
                         JsonNode jsonNode = null;
-                        // HttpResponse response = null; // migrated to WebClient
-                        // CloseableHttpClient httpClient = HttpClientBuilder.create().build(); // migrated to WebClient
+
                         String urlLink = null;
                         try
                         {
@@ -1641,7 +1624,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                             if (statusCode != HttpStatus.SC_OK)
                             {
                                 String msg = msgSrc.getMessage("ERR_INVALID_SCHEMA", new Object[]
-                                { StatusSchema }, Locale.ENGLISH);
+                                        { StatusSchema }, Locale.ENGLISH);
                                 log.error(msg);
                                 throw new EX_ESMAPI(msg);
                             }
@@ -1700,7 +1683,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         catch (Exception e)
                         {
                             throw new EX_ESMAPI(msgSrc.getMessage("ERR_INVALID_SCHEMA", new Object[]
-                            { StatusSchema, e.getMessage() }, Locale.ENGLISH));
+                                    { StatusSchema, e.getMessage() }, Locale.ENGLISH));
 
                         }
 
@@ -1716,7 +1699,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
     @Override
     public boolean updateCasewithReply(TY_CasePatchInfo patchInfo, TY_Case_SrvCloud_Reply caseReply,
-            TY_DestinationProps desProps) throws EX_ESMAPI, IOException
+                                       TY_DestinationProps desProps) throws EX_ESMAPI, IOException
     {
         boolean caseUpdated = false;
 
@@ -1776,7 +1759,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                         log.error(apiOutput);
                                         // Error Updating Case id - {0}. HTTP Status - {1}. Details : {2}.
                                         throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_REPLY_UPDATE", new Object[]
-                                        { patchInfo.getCaseId(), statusCode, apiOutput }, Locale.ENGLISH));
+                                                { patchInfo.getCaseId(), statusCode, apiOutput }, Locale.ENGLISH));
 
                                     }
                                     else
@@ -1788,7 +1771,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 catch (Exception e)
                                 {
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_NOTES_POST", new Object[]
-                                    { e.getLocalizedMessage() }, Locale.ENGLISH));
+                                            { e.getLocalizedMessage() }, Locale.ENGLISH));
                                 }
                             }
 
@@ -1827,7 +1810,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
             if (response == null)
             {
                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_NOTES_POST", new Object[]
-                { "No response received" }, Locale.ENGLISH));
+                        { "No response received" }, Locale.ENGLISH));
             }
 
             if (!response.getStatusCode().is2xxSuccessful())
@@ -1836,7 +1819,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         response.getBody());
 
                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_NOTES_POST", new Object[]
-                { response.getBody() }, Locale.ENGLISH));
+                        { response.getBody() }, Locale.ENGLISH));
             }
 
             JsonNode responseNode = objectMapper.readTree(response.getBody());
@@ -1850,7 +1833,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         catch (JsonProcessingException e)
         {
             throw new EX_ESMAPI(msgSrc.getMessage("ERR_NEW_NOTES_JSON", new Object[]
-            { e.getLocalizedMessage() }, Locale.ENGLISH));
+                    { e.getLocalizedMessage() }, Locale.ENGLISH));
         }
         catch (EX_ESMAPI e)
         {
@@ -1859,7 +1842,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         catch (Exception e)
         {
             throw new EX_ESMAPI(msgSrc.getMessage("ERR_NOTES_POST", new Object[]
-            { e.getLocalizedMessage() }, Locale.ENGLISH));
+                    { e.getLocalizedMessage() }, Locale.ENGLISH));
         }
     }
 
@@ -1888,7 +1871,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         log.info("Fetching Attachments for Case GUID : " + caseGuid);
 
                         String urlLink = StringsUtility.replaceURLwithParams(dS.getPrevAttPathString(), new String[]
-                        { caseGuid }, GC_Constants.gc_UrlReplParam);
+                                { caseGuid }, GC_Constants.gc_UrlReplParam);
 
                         urlLink = CL_URLUtility.getUrl4DestinationAPI(urlLink, desProps.getBaseUrl());
 
@@ -1901,11 +1884,11 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 URL url = new URL(urlLink);
                                 URI uri = new URI(url.getProtocol(), url.getUserInfo(), IDN.toASCII(url.getHost()),
                                         url.getPort(), url.getPath(), url.getQuery(), url.getRef());
-                                String correctEncodedURL = uri.toASCIIString();
+
 
                                 // Fire the Url
                                 ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                        .uri(correctEncodedURL)
+                                        .uri(uri)
                                         .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                         .header("accept", "application/json")
                                         .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -2075,7 +2058,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                                                     if (!type.equals(
                                                                             GC_Constants.gc_AttachmentTypeInternal)
                                                                             && !type.equals(
-                                                                                    GC_Constants.gc_AttachmentTypeEmail)
+                                                                            GC_Constants.gc_AttachmentTypeEmail)
 
                                                                     )
                                                                     {
@@ -2104,7 +2087,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                             catch (Exception e)
                             {
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_DET_FETCH", new Object[]
-                                { caseGuid, e.getMessage() }, Locale.ENGLISH));
+                                        { caseGuid, e.getMessage() }, Locale.ENGLISH));
 
                             }
 
@@ -2116,7 +2099,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                     // Get Attachment GUID and Generate S3 Link for D/l
                                     // httpClient = HttpClientBuilder.create().build(); // migrated to WebClient
                                     urlLink = StringsUtility.replaceURLwithParams(dS.getDlAttPathString(), new String[]
-                                    { attDet.getId() }, GC_Constants.gc_UrlReplParam);
+                                            { attDet.getId() }, GC_Constants.gc_UrlReplParam);
 
                                     if (StringUtils.hasText(urlLink))
                                     {
@@ -2129,11 +2112,11 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                             URI uri = new URI(url.getProtocol(), url.getUserInfo(),
                                                     IDN.toASCII(url.getHost()), url.getPort(), url.getPath(),
                                                     url.getQuery(), url.getRef());
-                                            String correctEncodedURL = uri.toASCIIString();
+
 
                                             // Fire the Url
                                             ResponseEntity<String> wcResponse2 = srvCloudWebClient.get()
-                                                    .uri(correctEncodedURL)
+                                                    .uri(uri)
                                                     .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                                     .header("accept", "application/json")
                                                     .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -2181,7 +2164,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                         catch (Exception e)
                                         {
                                             throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_DET_FETCH", new Object[]
-                                            { caseGuid, e.getMessage() }, Locale.ENGLISH));
+                                                    { caseGuid, e.getMessage() }, Locale.ENGLISH));
 
                                         }
 
@@ -2218,7 +2201,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 try
                 {
                     urlLink = StringsUtility.replaceURLwithParams(dS.getNotesReadUrlPathString(), new String[]
-                    { caseId }, GC_Constants.gc_UrlReplParam);
+                            { caseId }, GC_Constants.gc_UrlReplParam);
 
                     if (StringUtils.hasText(urlLink))
                     {
@@ -2226,7 +2209,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
                         // Fire the Url
                         ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                .uri(urlLink)
+                                .uri(URI.create(urlLink))
                                 .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                 .header("accept", "application/json")
                                 .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -2236,7 +2219,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         if (statusCode != HttpStatus.SC_OK)
                         {
                             String msg = msgSrc.getMessage("ERR_CASE_NOTESF_FETCH", new Object[]
-                            { caseId }, Locale.ENGLISH);
+                                    { caseId }, Locale.ENGLISH);
                             log.error(msg);
                             throw new EX_ESMAPI(msg);
                         }
@@ -2346,7 +2329,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 catch (Exception e)
                 {
                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_NOTESF_FETCH", new Object[]
-                    { caseId, e.getMessage() }, Locale.ENGLISH));
+                            { caseId, e.getMessage() }, Locale.ENGLISH));
 
                 }
 
@@ -2405,7 +2388,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                     // ERR_CASE_CONFIRM= Error Confirming Case id - {0}. HTTP Status - {1}. Details
                                     // : {2}.
                                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_CONFIRM", new Object[]
-                                    { caseDetails.getCaseId(), statusCode, apiOutput }, Locale.ENGLISH));
+                                            { caseDetails.getCaseId(), statusCode, apiOutput }, Locale.ENGLISH));
 
                                 }
                                 else
@@ -2417,7 +2400,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                             catch (Exception e)
                             {
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASE_CONFIRM", new Object[]
-                                { caseDetails.getCaseId(), HttpStatus.SC_EXPECTATION_FAILED, e.getLocalizedMessage() },
+                                                { caseDetails.getCaseId(), HttpStatus.SC_EXPECTATION_FAILED, e.getLocalizedMessage() },
                                         Locale.ENGLISH));
                             }
 
@@ -2460,11 +2443,11 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                         URL url = new URL(urlLink);
                         URI uri = new URI(url.getProtocol(), url.getUserInfo(), IDN.toASCII(url.getHost()),
                                 url.getPort(), url.getPath(), url.getQuery(), url.getRef());
-                        String correctEncodedURL = uri.toASCIIString();
+
 
                         // Fire the Url
                         ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                                .uri(correctEncodedURL)
+                                .uri(uri)
                                 .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                                 .header("accept", "application/json")
                                 .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -2480,12 +2463,12 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                                 // ERR_MIME_TYPES_API=Error Reading Allowed Mime Type Value(s) from SDocument
                                 // Service API. Details - {0}.
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_MIME_TYPES_API", new Object[]
-                                { "Not FOUND any Status Values" }, Locale.ENGLISH));
+                                        { "Not FOUND any Status Values" }, Locale.ENGLISH));
                             }
                             else
                             {
                                 throw new EX_ESMAPI(msgSrc.getMessage("ERR_MIME_TYPES_APII", new Object[]
-                                { statusCode }, Locale.ENGLISH));
+                                        { statusCode }, Locale.ENGLISH));
                             }
 
                         }
@@ -2587,7 +2570,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 catch (Exception e)
                 {
                     throw new EX_ESMAPI(msgSrc.getMessage("ERR_STATUS_API", new Object[]
-                    { e.getMessage() }, Locale.ENGLISH));
+                            { e.getMessage() }, Locale.ENGLISH));
 
                 }
 
@@ -2600,7 +2583,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
 
     @Override
     public List<TY_CaseESS> getCases4Userv2(Ty_UserAccountEmployee userDetails, EnumCaseTypes caseType,
-            TY_DestinationProps desProps) throws IOException
+                                            TY_DestinationProps desProps) throws IOException
     {
 
         JsonNode jsonNode = null;
@@ -2627,7 +2610,7 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 {
                     // Fire the Url
                     ResponseEntity<String> wcResponse = srvCloudWebClient.get()
-                            .uri(url)
+                            .uri(URI.create(url))
                             .header(HttpHeaders.AUTHORIZATION, desProps.getAuthToken())
                             .header("accept", "application/json")
                             .exchangeToMono(r -> r.toEntity(String.class)).block();
@@ -2950,8 +2933,8 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
                 }
                 catch (IOException e)
                 {
-
-                    e.printStackTrace();
+                    throw new EX_ESMAPI(msgSrc.getMessage("ERR_CASES_FOR_USERS_GET", new Object[]
+                            {  e.getMessage() }, Locale.ENGLISH));
                 }
 
             }
@@ -2988,21 +2971,21 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         if (StringUtils.hasText(userDetails.getAccountId()))
         {
 
-            filters.add(GC_Constants.gc_IndividualCustomerId + " eq " + userDetails.getAccountId());
+            filters.add(GC_Constants.gc_IndividualCustomerId + " eq '" + userDetails.getAccountId() + "'");
         }
 
         // employeeId -> employee.id
         if (StringUtils.hasText(userDetails.getEmployeeId()))
         {
 
-            filters.add(GC_Constants.gc_EmployeeId + " eq " + userDetails.getEmployeeId());
+            filters.add(GC_Constants.gc_EmployeeId + " eq '" + userDetails.getEmployeeId() + "'");
         }
 
         // mdgAccount -> account.id
         if (StringUtils.hasText(userDetails.getMdgAccount()))
         {
 
-            filters.add(GC_Constants.gc_AccountId + " eq " + userDetails.getMdgAccount());
+            filters.add(GC_Constants.gc_AccountId + " eq '" + userDetails.getMdgAccount() + "'");
         }
 
         if (filters.isEmpty())
@@ -3016,7 +2999,13 @@ public class CL_SrvCloudAPIBTPDest implements IF_SrvCloudAPI
         // Encode spaces as %20 instead of +
         userFilter = URLEncoder.encode(userFilter, StandardCharsets.UTF_8).replace("+", "%20");
 
-        return baseUrl.replace("{USER_FILTER}", userFilter);
+        String result = baseUrl.replace("{USER_FILTER}", userFilter);
+        if (result.contains("{USER_FILTER}"))
+        {
+            throw new EX_ESMAPI(
+                    "Cases search URL template missing {USER_FILTER} placeholder: " + baseUrl);
+        }
+        return result;
     }
 
 }
