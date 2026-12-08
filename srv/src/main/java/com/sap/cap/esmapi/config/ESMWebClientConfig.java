@@ -15,19 +15,22 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Configuration
-public class ESMWebClientConfig
-{
+public class ESMWebClientConfig {
 
     @Bean("srvCloudWebClient")
-    public WebClient srvCloudWebClient(WebClient.Builder webClientBuilder)
-    {
-        return webClientBuilder.build();
+    public WebClient srvCloudWebClient(WebClient.Builder webClientBuilder) {
+        return webClientBuilder
+                .codecs(configurer ->
+                        configurer.defaultCodecs()
+                                .maxInMemorySize(20 * 1024 * 1024)) // 20 MB
+                .build();
     }
 
     @Bean
-    public WebClient.Builder webClientBuilder()
-    {
+    public WebClient.Builder webClientBuilder() {
+
         log.info("==== webclient builder c4c-pool ====");
+
         ConnectionProvider provider = ConnectionProvider.builder("c4c-pool")
                 .maxConnections(50)
                 .maxIdleTime(Duration.ofSeconds(30))
@@ -40,10 +43,13 @@ public class ESMWebClientConfig
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
                 .responseTimeout(Duration.ofSeconds(30))
                 .compress(true)
-                .wiretap(HttpClient.class.getName(), LogLevel.DEBUG, AdvancedByteBufFormat.SIMPLE);
+                .wiretap(
+                        HttpClient.class.getName(),
+                        LogLevel.DEBUG,
+                        AdvancedByteBufFormat.SIMPLE
+                );
 
         return WebClient.builder()
                 .clientConnector(new ReactorClientHttpConnector(httpClient));
     }
-
 }
